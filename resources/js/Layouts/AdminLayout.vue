@@ -85,8 +85,8 @@ const isActive = (name) => route().current(name) || route().current(name.replace
 
         <!-- Sidebar -->
         <aside
-            class="fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-slate-950 text-slate-300 transition-transform duration-200 lg:translate-x-0"
-            :class="drawerOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
+            class="fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-slate-950 text-slate-300 transition-transform duration-200"
+            :class="drawerOpen ? 'translate-x-0' : 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full'"
         >
             <div class="flex h-16 items-center justify-between px-5">
                 <Link :href="route('dashboard')" class="flex items-center gap-2 text-white">
