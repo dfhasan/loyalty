@@ -13,7 +13,9 @@ use App\Http\Controllers\Public\CardPageController;
 use App\Http\Controllers\Public\EnrollmentController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\ProgramItemController;
+use App\Http\Controllers\Api\V1\ScanController;
 use App\Http\Controllers\CardImageController;
+use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Wallet\ApplePassDownloadController;
 use App\Http\Controllers\Wallet\GoogleSaveController;
@@ -71,6 +73,16 @@ Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verif
 
 // Business admin. Tenant scoping comes from the BelongsToBusiness global scope (foreign ids 404).
 Route::middleware(['auth', 'verified', 'employee'])->group(function () {
+    // Staff scanner: same actions and JSON as /api/v1/scan/*, authenticated by the session.
+    Route::middleware('can:scan')->group(function () {
+        Route::get('/scanner', ScannerController::class)->name('scanner.index');
+        Route::middleware('throttle:scan')->prefix('scanner')->name('scanner.')->group(function () {
+            Route::post('lookup', [ScanController::class, 'lookup'])->name('lookup');
+            Route::post('stamp', [ScanController::class, 'stamp'])->name('stamp');
+            Route::post('redeem', [ScanController::class, 'redeem'])->name('redeem');
+        });
+    });
+
     Route::get('/settings/branding', [BrandingController::class, 'edit'])->name('branding.edit');
     Route::post('/settings/branding', [BrandingController::class, 'update'])->name('branding.update');
 
