@@ -28,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
         $this->defineGates();
 
         RateLimiter::for('scan', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
+        // Public enrollment: 5 sign-ups per minute per IP keeps scripted spam out without bothering a busy counter.
+        RateLimiter::for('enroll', fn (Request $request) => Limit::perMinute(5)->by('enroll:'.$request->ip()));
     }
 
     private function defineGates(): void

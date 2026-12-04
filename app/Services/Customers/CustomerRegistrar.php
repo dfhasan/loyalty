@@ -16,8 +16,12 @@ use Illuminate\Validation\ValidationException;
  */
 class CustomerRegistrar
 {
-    /** @param array{name: string, phone?: ?string, email?: ?string, locale?: ?string, marketing_consent?: bool} $data */
-    public function findOrCreate(Business $business, array $data): Customer
+    /**
+     * @param  array{name: string, phone?: ?string, email?: ?string, locale?: ?string, marketing_consent?: bool}  $data
+     * @param  bool  $completeContact  Fill a matched customer's missing phone/email. Public (unauthenticated)
+     *                                 enrollment passes false so a stranger cannot attach their address to someone else.
+     */
+    public function findOrCreate(Business $business, array $data, bool $completeContact = true): Customer
     {
         $phone = PhoneNumber::normalize($data['phone'] ?? null);
         $email = isset($data['email']) && trim((string) $data['email']) !== '' ? Str::lower(trim($data['email'])) : null;
@@ -34,10 +38,12 @@ class CustomerRegistrar
             if ($customer->trashed()) {
                 $customer->restore();
             }
-            $customer->fill(array_filter([
-                'phone' => $customer->phone ?: $phone,
-                'email' => $customer->email ?: $email,
-            ]))->save();
+            if ($completeContact) {
+                $customer->fill(array_filter([
+                    'phone' => $customer->phone ?: $phone,
+                    'email' => $customer->email ?: $email,
+                ]))->save();
+            }
 
             return $customer;
         }

@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'employee' => \App\Http\Middleware\EnsureEmployee::class,
+            'public.headers' => \App\Http\Middleware\PublicPageHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

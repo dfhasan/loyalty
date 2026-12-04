@@ -3,12 +3,29 @@ import Badge from '@/Components/ui/Badge.vue';
 import EmptyState from '@/Components/ui/EmptyState.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { Link } from '@inertiajs/vue3';
-import { IconCards, IconPlus, IconUsers } from '@tabler/icons-vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { IconCards, IconCheck, IconLink, IconPlus, IconPrinter, IconUsers } from '@tabler/icons-vue';
+import { ref } from 'vue';
 
 defineProps({
     programs: { type: Array, required: true },
 });
+
+const page = usePage();
+const copied = ref(null);
+
+// The public sign-up page customers reach from the poster QR.
+const joinUrl = (program) => route('join.show', { business: page.props.auth.business.slug, program: program.id });
+
+async function copyJoinLink(program) {
+    try {
+        await navigator.clipboard.writeText(joinUrl(program));
+        copied.value = program.id;
+        setTimeout(() => (copied.value = null), 2000);
+    } catch {
+        window.prompt('', joinUrl(program));
+    }
+}
 
 const statusTone = { active: 'green', paused: 'slate', scheduled: 'blue', ended: 'amber' };
 const statusLabel = { active: 'Active', paused: 'Paused', scheduled: 'Scheduled', ended: 'Ended' };
@@ -45,12 +62,13 @@ const stripFor = (program) => route('img.preview-strip', {
         </div>
 
         <ul v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            <li v-for="program in programs" :key="program.id">
-                <Link
-                    :href="route('programs.edit', program.id)"
-                    class="group block overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                    :class="{ 'opacity-75': program.status === 'ended' }"
-                >
+            <li
+                v-for="program in programs"
+                :key="program.id"
+                class="overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-lg"
+                :class="{ 'opacity-75': program.status === 'ended' }"
+            >
+                <Link :href="route('programs.edit', program.id)" class="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500">
                     <div class="relative" :style="{ background: program.design.background }">
                         <img :src="stripFor(program)" alt="" class="block aspect-[375/123] w-full" loading="lazy" />
                         <span class="absolute end-3 top-3">
@@ -71,6 +89,15 @@ const stripFor = (program) => route('img.preview-strip', {
                         </div>
                     </div>
                 </Link>
+                <div class="flex border-t border-slate-100 text-xs font-medium text-slate-600">
+                    <a :href="route('programs.poster', program.id)" target="_blank" class="inline-flex flex-1 items-center justify-center gap-1.5 py-2.5 hover:bg-slate-50 hover:text-slate-900">
+                        <IconPrinter class="h-4 w-4" />{{ $t('Print poster') }}
+                    </a>
+                    <button type="button" class="inline-flex flex-1 items-center justify-center gap-1.5 border-s border-slate-100 py-2.5 hover:bg-slate-50 hover:text-slate-900" @click="copyJoinLink(program)">
+                        <component :is="copied === program.id ? IconCheck : IconLink" class="h-4 w-4" :class="{ 'text-emerald-600': copied === program.id }" />
+                        <span aria-live="polite">{{ copied === program.id ? $t('Sign-up link copied') : $t('Copy sign-up link') }}</span>
+                    </button>
+                </div>
             </li>
         </ul>
     </AdminLayout>

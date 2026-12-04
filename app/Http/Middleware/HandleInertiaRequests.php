@@ -21,7 +21,6 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $locale = app()->getLocale();
         $user = $request->user();
 
         return [
@@ -43,8 +42,9 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'warning' => fn () => $request->session()->get('warning'),
             ],
-            'locale' => $locale,
-            'dir' => Locale::direction($locale),
+            // Lazy: a controller may still pick the locale (the card page speaks the customer's language).
+            'locale' => fn () => app()->getLocale(),
+            'dir' => fn () => Locale::direction(app()->getLocale()),
             'locales' => Locale::SUPPORTED,
         ];
     }
