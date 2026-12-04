@@ -58,6 +58,43 @@ final class TestCertificates
         return self::$cached = $paths + ['password' => $password, 'dir' => $dir];
     }
 
+    /**
+     * A fake Google service-account JSON signed with a throwaway RSA key, and config pointing at it.
+     *
+     * @return array{path: string, public_key: string, client_email: string, issuer_id: string}
+     */
+    public static function configureGoogle(): array
+    {
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'loyalty-test-google-'.bin2hex(random_bytes(4));
+        mkdir($dir, 0700, true);
+        $cnf = $dir.DIRECTORY_SEPARATOR.'openssl.cnf';
+        file_put_contents($cnf, "[ req ]\ndistinguished_name = req_dn\n[ req_dn ]\n");
+
+        $key = openssl_pkey_new(['config' => $cnf, 'private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $privatePem, null, ['config' => $cnf]);
+        $publicPem = openssl_pkey_get_details($key)['key'];
+
+        $account = [
+            'type' => 'service_account',
+            'project_id' => 'loyalty-test',
+            'private_key_id' => 'test-key-id',
+            'private_key' => $privatePem,
+            'client_email' => 'wallet@loyalty-test.iam.gserviceaccount.com',
+            'client_id' => '1234567890',
+            'token_uri' => 'https://oauth2.googleapis.com/token',
+        ];
+        $path = $dir.DIRECTORY_SEPARATOR.'service-account.json';
+        file_put_contents($path, json_encode($account));
+
+        config([
+            'wallet.google.issuer_id' => '3388000000012345678',
+            'wallet.google.service_account_path' => $path,
+            'wallet.google.origins' => ['https://loyalty.test'],
+        ]);
+
+        return ['path' => $path, 'public_key' => $publicPem, 'client_email' => $account['client_email'], 'issuer_id' => '3388000000012345678'];
+    }
+
     /** Points config('wallet.apple') at the test chain. */
     public static function configureApple(): array
     {

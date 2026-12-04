@@ -9,6 +9,7 @@ use Database\Factories\LoyaltyCardFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Crypt;
 
@@ -56,6 +57,22 @@ class LoyaltyCard extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class)->withTrashed();
+    }
+
+    /** Unscoped: wallet sync jobs run without a signed-in user. */
+    public function rewards(): HasMany
+    {
+        return $this->hasMany(LoyaltyReward::class, 'card_id')->withoutGlobalScope('business');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(LoyaltyTransaction::class, 'card_id')->withoutGlobalScope('business');
+    }
+
+    public function walletPasses(): HasMany
+    {
+        return $this->hasMany(WalletPass::class, 'card_id');
     }
 
     public function qrToken(): string

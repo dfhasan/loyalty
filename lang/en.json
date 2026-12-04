@@ -349,8 +349,10 @@
     "Yes": "Yes",
     "You are not allowed to do this.": "You are not allowed to do this.",
     "You are receiving this email because we received a password reset request for your account.": "You are receiving this email because we received a password reset request for your account.",
+    "You earned: :reward. Show your card to redeem it.": "You earned: :reward. Show your card to redeem it.",
     "You're logged in!": "You're logged in!",
     "Your account is not linked to a business.": "Your account is not linked to a business.",
     "Your email address is unverified.": "Your email address is unverified.",
-    "Your name": "Your name"
+    "Your name": "Your name",
+    "Your reward is ready!": "Your reward is ready!"
 }

@@ -260,6 +260,21 @@ class StripImageRenderer
         return $this->tintedGlyph($path, $size, $hex, $opacity);
     }
 
+    /** Square brand icon when the business uploaded none: the stamp glyph on the card background. */
+    public function brandIcon(CardDesign $design, int $size): GdImage
+    {
+        $out = imagecreatetruecolor($size, $size);
+        [$r, $g, $b] = Contrast::rgb($design->background);
+        imagefill($out, 0, 0, imagecolorallocate($out, $r, $g, $b));
+        imagealphablending($out, true);
+
+        $path = $design->customIconPath ?? resource_path("wallet/icons/{$design->icon}@3x.png");
+        $glyph = $this->tintedGlyph($path, (int) round($size * 0.62), $design->foreground);
+        imagecopy($out, $glyph, (int) (($size - imagesx($glyph)) / 2), (int) (($size - imagesy($glyph)) / 2), 0, 0, imagesx($glyph), imagesy($glyph));
+
+        return $out;
+    }
+
     /** Any glyph image (alpha mask) resized to fit $size and recoloured to $hex. Falls back to the check glyph. */
     public function tintedGlyph(string $path, int $size, string $hex, float $opacity = 1.0): GdImage
     {

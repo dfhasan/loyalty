@@ -24,4 +24,14 @@ return [
         'apns_host' => env('APPLE_APNS_HOST', 'https://api.push.apple.com'),
         'organization_name' => env('APPLE_ORGANIZATION_NAME', env('APP_NAME', 'Loyalty')),
     ],
+
+    'google' => [
+        // Issuer ID from the Google Pay & Wallet Console (numeric string)
+        'issuer_id' => env('GOOGLE_WALLET_ISSUER_ID'),
+        // Service-account JSON key with the Wallet Object Issuer role on that issuer
+        'service_account_path' => env('GOOGLE_WALLET_SERVICE_ACCOUNT', storage_path('app/private/wallet/google/service-account.json')),
+        // Sites allowed to show the Save button (JWT `origins`)
+        'origins' => array_values(array_filter(explode(',', (string) env('GOOGLE_WALLET_ORIGINS', env('APP_URL', 'http://localhost'))))),
+        'base_uri' => 'https://walletobjects.googleapis.com/walletobjects/v1/',
+    ],
 ];

@@ -7,7 +7,9 @@ use App\Models\LoyaltyProgram;
 use App\Services\Wallet\CardDesign;
 use App\Services\Wallet\StripImageRenderer;
 use Illuminate\Http\Request;
+use App\Support\Branding\Contrast;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class CardImageController extends Controller
@@ -20,6 +22,44 @@ class CardImageController extends Controller
         $card = LoyaltyCard::withoutGlobalScope('business')->where('serial', $serial)->firstOrFail();
 
         return $this->png($request, CardDesign::fromCard($card), $scale, 'public, max-age=300');
+    }
+
+    /**
+     * Public square program logo for Google Wallet (660×660, Google's recommendation): the uploaded
+     * logo on the brand background, or the stamp glyph when none was uploaded.
+     */
+    public function logo(Request $request, int $program): Response
+    {
+        $program = LoyaltyProgram::withoutGlobalScope('business')->findOrFail($program);
+        $business = $program->business;
+        $design = CardDesign::preview($program, 0);
+        $logoPath = $business->logo_path && Storage::disk('public')->exists($business->logo_path) ? $business->logo_path : null;
+
+        $etag = '"'.md5($design->hash().'|'.$logoPath.'|'.$business->updated_at?->timestamp).'"';
+        $headers = ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=3600', 'ETag' => $etag];
+        if (in_array($etag, $request->getETags(), true)) {
+            return response('', 304, $headers);
+        }
+
+        $png = Cache::remember('logo:'.trim($etag, '"'), now()->addDay(), function () use ($design, $logoPath) {
+            $image = $this->renderer->brandIcon($design, 660);
+            if ($logoPath && ($logo = @imagecreatefromstring(Storage::disk('public')->get($logoPath)))) {
+                // Fit the logo inside the centre 80% of the square.
+                $box = 528;
+                $ratio = min($box / imagesx($logo), $box / imagesy($logo));
+                $w = (int) round(imagesx($logo) * $ratio);
+                $h = (int) round(imagesy($logo) * $ratio);
+                [$r, $g, $b] = Contrast::rgb($design->background);
+                imagefilledrectangle($image, 0, 0, 659, 659, imagecolorallocate($image, $r, $g, $b));
+                imagecopyresampled($image, $logo, (int) ((660 - $w) / 2), (int) ((660 - $h) / 2), 0, 0, $w, $h, imagesx($logo), imagesy($logo));
+            }
+            ob_start();
+            imagepng($image, null, 6);
+
+            return base64_encode((string) ob_get_clean());
+        });
+
+        return response(base64_decode($png), 200, $headers);
     }
 
     /** Editor live preview: program must belong to the signed-in user's business (global scope). */

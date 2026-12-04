@@ -272,19 +272,9 @@ class ApplePassBuilder
         return $out;
     }
 
-    /** No uploaded icon: the stamp glyph on the brand background. */
     private function defaultIcon(CardDesign $design, int $size): GdImage
     {
-        $out = imagecreatetruecolor($size, $size);
-        [$r, $g, $b] = Contrast::rgb($design->background);
-        imagefill($out, 0, 0, imagecolorallocate($out, $r, $g, $b));
-        imagealphablending($out, true);
-
-        $path = $design->customIconPath ?? resource_path("wallet/icons/{$design->icon}@3x.png");
-        $glyph = $this->strips->tintedGlyph($path, (int) round($size * 0.62), $design->foreground);
-        imagecopy($out, $glyph, (int) (($size - imagesx($glyph)) / 2), (int) (($size - imagesy($glyph)) / 2), 0, 0, imagesx($glyph), imagesy($glyph));
-
-        return $out;
+        return $this->strips->brandIcon($design, $size);
     }
 
     private function png(GdImage $image): string

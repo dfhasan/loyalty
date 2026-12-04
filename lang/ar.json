@@ -349,8 +349,10 @@
     "Yes": "نعم",
     "You are not allowed to do this.": "غير مسموح لك بتنفيذ هذا الإجراء.",
     "You are receiving this email because we received a password reset request for your account.": "لقد استلمت هذا الإيميل لأننا استقبلنا طلباً لاستعادة كلمة مرور حسابك.",
+    "You earned: :reward. Show your card to redeem it.": "حصلت على: :reward. أظهر بطاقتك لاستلامها.",
     "You're logged in!": "لقد قمت بتسجيل الدخول!",
     "Your account is not linked to a business.": "حسابك غير مرتبط بأي نشاط تجاري.",
     "Your email address is unverified.": "لم يتم التحقق من عنوان بريدك الإلكتروني.",
-    "Your name": "اسمك"
+    "Your name": "اسمك",
+    "Your reward is ready!": "مكافأتك جاهزة!"
 }
