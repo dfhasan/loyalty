@@ -133,6 +133,32 @@ class StampService
         return new ScanResult($card, 'stamp', false, $reward, $transaction);
     }
 
+    /**
+     * Read-only preview for the scanner: could a stamp be added right now?
+     *
+     * @return array{can_stamp: bool, reason: ?string, retry_after_seconds: ?int}
+     */
+    public function eligibility(LoyaltyCard $card): array
+    {
+        $program = $card->program;
+        $no = fn (string $reason, ?int $retry = null) => ['can_stamp' => false, 'reason' => $reason, 'retry_after_seconds' => $retry];
+
+        if (! $program || $program->trashed() || ! $program->isRunning()) {
+            return $no('program_inactive');
+        }
+        if (! $card->isActive()) {
+            return $no('card_inactive');
+        }
+        if ($program->stamp_cooldown_minutes > 0 && $card->last_stamped_at) {
+            $readyAt = $card->last_stamped_at->copy()->addMinutes($program->stamp_cooldown_minutes);
+            if ($readyAt->isFuture()) {
+                return $no('cooldown_active', (int) ceil(now()->diffInSeconds($readyAt, true)));
+            }
+        }
+
+        return ['can_stamp' => true, 'reason' => null, 'retry_after_seconds' => null];
+    }
+
     private function assertEligible(LoyaltyCard $card, ?LoyaltyProgram $program, ?int $itemId): void
     {
         if (! $program || $program->trashed() || ! $program->isRunning()) {
