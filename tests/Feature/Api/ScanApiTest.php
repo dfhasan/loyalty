@@ -115,6 +115,8 @@ class ScanApiTest extends TestCase
 
     public function test_cooldown_maps_to_422_envelope(): void
     {
+        // Timestamps persist at whole seconds; a microsecond clock would make this 3599 or 3600.
+        $this->freezeSecond();
         Sanctum::actingAs($this->staff->user);
         $this->stamp()->assertOk();
 

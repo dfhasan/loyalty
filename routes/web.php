@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\BrandingController;
+use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\ProgramItemController;
 use App\Http\Controllers\CardImageController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Wallet\ApplePassDownloadController;
@@ -35,6 +38,19 @@ Route::get('/img/preview-strip.png', [CardImageController::class, 'preview'])
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified', 'employee'])->name('dashboard');
+
+// Business admin. Tenant scoping comes from the BelongsToBusiness global scope (foreign ids 404).
+Route::middleware(['auth', 'verified', 'employee'])->group(function () {
+    Route::get('/settings/branding', [BrandingController::class, 'edit'])->name('branding.edit');
+    Route::post('/settings/branding', [BrandingController::class, 'update'])->name('branding.update');
+
+    Route::middleware('can:manage-programs')->group(function () {
+        Route::resource('programs', ProgramController::class)->except('show');
+        Route::post('/programs/{program}/items', [ProgramItemController::class, 'store'])->name('programs.items.store');
+        Route::put('/programs/{program}/items/{item}', [ProgramItemController::class, 'update'])->name('programs.items.update');
+        Route::delete('/programs/{program}/items/{item}', [ProgramItemController::class, 'destroy'])->name('programs.items.destroy');
+    });
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

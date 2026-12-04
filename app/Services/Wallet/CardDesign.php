@@ -40,6 +40,34 @@ final class CardDesign
         return self::build($program->business, $program, $stamps, $stamps >= $program->stamps_required);
     }
 
+    /**
+     * The editor's live preview: saved program/business values overridden by whatever the form shows.
+     *
+     * @param  array{stamps?: int, stamps_required?: int, background?: string, foreground?: string, label?: string, icon?: string, ready?: bool}  $overrides
+     */
+    public static function editorPreview(Business $business, ?LoyaltyProgram $program, array $overrides): self
+    {
+        $base = $program
+            ? self::preview($program, 0)
+            : self::build($business, new LoyaltyProgram(['stamps_required' => 8]), 0, false);
+
+        $required = (int) ($overrides['stamps_required'] ?? $base->stampsRequired);
+        $stamps = max(0, min((int) ($overrides['stamps'] ?? 0), $required));
+        $background = Contrast::normalize($overrides['background'] ?? $base->background);
+        $icon = $overrides['icon'] ?? $base->icon;
+
+        return new self(
+            background: $background,
+            foreground: Contrast::nearestCompliant($overrides['foreground'] ?? $base->foreground, $background, 3.0),
+            label: Contrast::nearestCompliant($overrides['label'] ?? $base->label, $background, 3.0),
+            icon: in_array($icon, self::ICONS, true) ? $icon : 'check',
+            customIconPath: $base->customIconPath,
+            stampsRequired: max(1, $required),
+            stampsCount: $stamps,
+            rewardReady: (bool) ($overrides['ready'] ?? $stamps >= $required),
+        );
+    }
+
     private static function build(Business $business, LoyaltyProgram $program, int $count, bool $ready): self
     {
         $background = Contrast::normalize($program->background_color ?: $business->background_color ?: '#111827');

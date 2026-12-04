@@ -28,7 +28,15 @@ class Business extends Model
 
     public function logoUrl(): ?string
     {
-        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+        return $this->imageUrl('logo_path');
+    }
+
+    /** Public URL of an uploaded brand image, versioned so a re-upload (same file name) busts caches. */
+    public function imageUrl(string $column): ?string
+    {
+        $path = $this->{$column};
+
+        return $path ? Storage::disk('public')->url($path).'?v='.($this->updated_at?->timestamp ?? 0) : null;
     }
 
     /** A URL-safe slug unique across businesses (soft-deleted included). Arabic-only names fall back to a random slug. */
