@@ -37,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($wantsEnvelope($request)) {
                 return $envelope($e->errorCode(), $e->userMessage(), $e->status(), $e->context());
             }
+
+            // Browser hits (e.g. "Add to Apple Wallet" before credentials exist): the real status, a readable message.
+            return response($e->userMessage(), $e->status())->header('Content-Type', 'text/plain; charset=UTF-8');
         });
 
         $exceptions->render(function (\Illuminate\Validation\ValidationException $e, $request) use ($wantsEnvelope, $envelope) {

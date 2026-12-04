@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CardImageController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Wallet\ApplePassDownloadController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,9 @@ Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update
 
 Route::get('/img/strip/{serial}/{scale}.png', [CardImageController::class, 'strip'])
     ->whereUuid('serial')->whereIn('scale', ['1', '2', '3'])->name('img.strip');
+Route::get('/c/{publicToken}/apple.pkpass', ApplePassDownloadController::class)
+    ->where('publicToken', '[A-Za-z0-9_-]{20,128}')->middleware('throttle:30,1')->name('wallet.apple.download');
+
 Route::get('/img/preview-strip.png', [CardImageController::class, 'preview'])
     ->middleware(['auth', 'employee', 'can:manage-programs'])->name('img.preview-strip');
 

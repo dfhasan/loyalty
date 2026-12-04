@@ -256,6 +256,13 @@ class StripImageRenderer
     private function glyph(CardDesign $design, string $icon, int $size, string $hex, bool $custom = true, float $opacity = 1.0): GdImage
     {
         $path = $custom && $design->customIconPath ? $design->customIconPath : resource_path("wallet/icons/{$icon}@3x.png");
+
+        return $this->tintedGlyph($path, $size, $hex, $opacity);
+    }
+
+    /** Any glyph image (alpha mask) resized to fit $size and recoloured to $hex. Falls back to the check glyph. */
+    public function tintedGlyph(string $path, int $size, string $hex, float $opacity = 1.0): GdImage
+    {
         $source = @imagecreatefromstring((string) @file_get_contents($path)) ?: imagecreatefromstring(file_get_contents(resource_path('wallet/icons/check@3x.png')));
 
         $sw = imagesx($source);
