@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CardImageController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,11 @@ Route::get('/', function () {
 });
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::get('/img/strip/{serial}/{scale}.png', [CardImageController::class, 'strip'])
+    ->whereUuid('serial')->whereIn('scale', ['1', '2', '3'])->name('img.strip');
+Route::get('/img/preview-strip.png', [CardImageController::class, 'preview'])
+    ->middleware(['auth', 'employee', 'can:manage-programs'])->name('img.preview-strip');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
