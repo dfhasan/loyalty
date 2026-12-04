@@ -26,3 +26,4 @@ Thumbs.db
 /storage/app/private/wallet/
 /.superpowers/
 
+package-lock.json

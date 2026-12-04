@@ -13,5 +13,8 @@ abstract class TestCase extends BaseTestCase
 
         // No test may reach the network: Apple, Google and APNs calls must be faked.
         Http::preventStrayRequests();
+
+        // Pages render without a compiled Vite manifest.
+        $this->withoutVite();
     }
 }

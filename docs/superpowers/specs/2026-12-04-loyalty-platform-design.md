@@ -340,7 +340,7 @@ second, and the reward should always be visible as the goal.
 - The layout uses **logical Tailwind utilities only** (`ms-`, `me-`, `ps-`, `pe-`, `start-`,
   `end-`, `text-start`). Sidebar, tables, charts, toasts and the scanner mirror in RTL.
   Direction-dependent icons (arrows, chevrons) flip.
-- Fonts: Inter for Latin and IBM Plex Sans Arabic for Arabic, self-hosted through
+- Fonts: Inter for Latin and Tajawal for Arabic (scaled up one step for legibility), self-hosted through
   `@fontsource`. Both are open-licensed.
 - Numerals use Western digits (0 to 9) in both languages, so counts like "2 / 4" look the same
   on the pass, scanner and dashboard (Claude's call, common in Gulf apps; switchable later).
