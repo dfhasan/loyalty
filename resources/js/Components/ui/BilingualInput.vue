@@ -3,7 +3,7 @@ import InputError from '@/Components/InputError.vue';
 
 /** One business-entered text in English (required where noted) and optional Arabic, side by side. */
 const model = defineModel({ type: Object, required: true }); // { en, ar }
-defineProps({
+const props = defineProps({
     id: { type: String, required: true },
     label: { type: String, required: true },
     hint: { type: String, default: '' },
@@ -19,6 +19,15 @@ const languages = [
     { code: 'en', tag: 'EN', dir: 'ltr', name: 'English' },
     { code: 'ar', tag: 'ع', dir: 'rtl', name: 'العربية' },
 ];
+
+const fieldClass = 'block w-full rounded-lg border-slate-300 pe-10 text-sm shadow-sm placeholder:text-slate-300 focus:border-brand-500 focus:ring-brand-500';
+const fieldAttrs = (lang) => ({
+    dir: lang.dir,
+    lang: lang.code,
+    maxlength: props.maxlength ?? undefined,
+    required: props.required && lang.code === 'en',
+    'aria-label': `${props.label} (${lang.name})`,
+});
 </script>
 
 <template>
@@ -36,20 +45,25 @@ const languages = [
                         :title="lang.name"
                         aria-hidden="true"
                     >{{ lang.tag }}</span>
-                    <component
-                        :is="textarea ? 'textarea' : 'input'"
+                    <!-- Plain elements, not <component :is>: v-model on a dynamic component binds
+                         modelValue instead of the native value, so typing would never reach the form. -->
+                    <textarea
+                        v-if="textarea"
                         :id="`${id}-${lang.code}`"
                         v-model="model[lang.code]"
-                        :type="textarea ? undefined : 'text'"
-                        :rows="textarea ? rows : undefined"
-                        :dir="lang.dir"
-                        :lang="lang.code"
-                        :maxlength="maxlength"
-                        :required="required && lang.code === 'en'"
-                        :aria-label="`${label} (${lang.name})`"
+                        :rows="rows"
+                        v-bind="fieldAttrs(lang)"
                         :placeholder="lang.code === 'ar' ? $t('Arabic (optional)') : ''"
-                        class="block w-full rounded-lg border-slate-300 pe-10 text-sm shadow-sm placeholder:text-slate-300 focus:border-brand-500 focus:ring-brand-500"
-                        :class="{ 'font-arabic': lang.code === 'ar', 'border-rose-300': errors[`${field}.${lang.code}`] }"
+                        :class="[fieldClass, { 'font-arabic': lang.code === 'ar', 'border-rose-300': errors[`${field}.${lang.code}`] }]"
+                    />
+                    <input
+                        v-else
+                        :id="`${id}-${lang.code}`"
+                        v-model="model[lang.code]"
+                        type="text"
+                        v-bind="fieldAttrs(lang)"
+                        :placeholder="lang.code === 'ar' ? $t('Arabic (optional)') : ''"
+                        :class="[fieldClass, { 'font-arabic': lang.code === 'ar', 'border-rose-300': errors[`${field}.${lang.code}`] }]"
                     />
                 </div>
                 <InputError class="mt-1" :message="errors[`${field}.${lang.code}`]" />
