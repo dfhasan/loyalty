@@ -86,6 +86,7 @@
     "Encrypted environment file already exists.": "ملف البيئة المشفر موجود بالفعل.",
     "Encrypted environment file not found.": "لم يتم العثور على ملف البيئة المشفرة.",
     "Ensure your account is using a long, random password to stay secure.": "تأكد من أن حسابك يستخدم كلمة مرور طويلة وعشوائية للبقاء آمنًا.",
+    "Enter a valid phone number or email address.": "أدخل رقم هاتف أو بريدًا إلكترونيًا صالحًا.",
     "Environment file already exists.": "ملف البيئة موجود بالفعل.",
     "Environment file not found.": "لم يتم العثور على ملف البيئة.",
     "errors": "أخطاء",
