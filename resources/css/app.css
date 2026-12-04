@@ -1,3 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html[lang='ar'] body {
+        font-family: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    /* Western digits in both locales, aligned in tables. */
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer utilities {
+    /* Direction-dependent icons (arrows, chevrons) flip in RTL. */
+    [dir='rtl'] .flip-rtl {
+        transform: scaleX(-1);
+    }
+}
