@@ -6,6 +6,7 @@ use App\Enums\BusinessRole;
 use App\Models\Business;
 use App\Models\Employee;
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use App\Support\Branding\ThemePresets;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
  */
 class BusinessRegistrar
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * @param  array{business_name: string, default_locale: string, timezone?: ?string, name: string, email: string, password: string}  $data
      */
@@ -51,6 +54,11 @@ class BusinessRegistrar
                 'role' => BusinessRole::Owner,
                 'can_scan' => true,
                 'accepted_at' => now(),
+            ]);
+
+            $this->audit->log('business.registered', $business, [
+                'name' => $business->name,
+                'owner_email' => $user->email,
             ]);
 
             return $user;
