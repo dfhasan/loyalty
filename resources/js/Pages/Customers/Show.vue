@@ -255,7 +255,7 @@ const section = 'rounded-xl bg-white shadow-card ring-1 ring-slate-900/5';
                             </p>
                             <p v-if="event.note" class="mt-0.5 text-xs italic text-slate-600">“{{ event.note }}”</p>
                             <p class="mt-0.5 text-xs text-slate-400" :title="formatDateTime(event.created_at)">
-                                {{ fromNow(event.created_at) }}<template v-if="event.employee"> · {{ event.employee }}</template><template v-if="cards.length > 1"> · {{ event.program }}</template>
+                                {{ fromNow(event.created_at) }}<template v-if="event.employee"> · <bdi>{{ event.employee }}</bdi></template><template v-if="cards.length > 1"> · <bdi>{{ event.program }}</bdi></template>
                             </p>
                         </li>
                     </ol>

@@ -118,8 +118,8 @@ const control = 'rounded-lg border-slate-300 py-2 text-sm shadow-sm focus:border
             </template>
             <template #cell-customer="{ row }">
                 <div v-if="row.customer" class="min-w-0">
-                    <Link v-if="row.customer.id" :href="route('customers.show', row.customer.id)" class="font-medium text-slate-900 hover:text-brand-700">{{ row.customer.name }}</Link>
-                    <span v-else class="font-medium text-slate-900">{{ row.customer.name }}</span>
+                    <Link v-if="row.customer.id" :href="route('customers.show', row.customer.id)" class="font-medium text-slate-900 hover:text-brand-700"><bdi>{{ row.customer.name }}</bdi></Link>
+                    <bdi v-else class="font-medium text-slate-900">{{ row.customer.name }}</bdi>
                     <span class="tabular ms-2 text-xs text-slate-400" dir="ltr">{{ row.display_code }}</span>
                 </div>
                 <span v-else>—</span>

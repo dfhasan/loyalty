@@ -184,11 +184,11 @@ const card = 'rounded-xl bg-white p-5 shadow-card ring-1 ring-slate-900/5';
                             <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="typeMeta[r.type]?.dot ?? 'bg-slate-400'" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-slate-800">
-                                    <Link v-if="canSeeCustomers && r.customer_id" :href="route('customers.show', r.customer_id)" class="font-medium hover:text-brand-700">{{ r.customer }}</Link>
-                                    <span v-else class="font-medium">{{ r.customer }}</span>
+                                    <Link v-if="canSeeCustomers && r.customer_id" :href="route('customers.show', r.customer_id)" class="font-medium hover:text-brand-700"><bdi>{{ r.customer }}</bdi></Link>
+                                    <bdi v-else class="font-medium">{{ r.customer }}</bdi>
                                     <span class="text-slate-500"> · {{ $t(typeMeta[r.type]?.label ?? r.type) }}</span>
                                 </p>
-                                <p class="text-xs text-slate-400">{{ fromNow(r.at) }}<template v-if="r.employee"> · {{ r.employee }}</template></p>
+                                <p class="text-xs text-slate-400">{{ fromNow(r.at) }}<template v-if="r.employee"> · <bdi>{{ r.employee }}</bdi></template></p>
                             </div>
                         </li>
                     </ul>
