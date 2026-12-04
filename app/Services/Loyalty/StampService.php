@@ -2,7 +2,6 @@
 
 namespace App\Services\Loyalty;
 
-use App\Enums\RewardStatus;
 use App\Enums\TransactionType;
 use App\Events\RewardEarned;
 use App\Events\StampAdded;
@@ -29,6 +28,7 @@ class StampService
     public function __construct(
         private CardResolver $resolver,
         private AuditLogger $audit,
+        private RewardIssuer $rewards,
     ) {}
 
     public function addStamp(Employee $employee, string $rawToken, string $idempotencyKey, ?int $programItemId = null): ScanResult
@@ -92,27 +92,7 @@ class StampService
         $card->lifetime_stamps += 1;
         $card->last_stamped_at = $now;
 
-        $reward = null;
-        if ($card->stamps_count >= $program->stamps_required) {
-            $reward = LoyaltyReward::create([
-                'business_id' => $card->business_id,
-                'card_id' => $card->id,
-                'program_id' => $program->id,
-                'title' => $program->getTranslations('reward_title'),
-                'status' => RewardStatus::Available,
-                'issued_transaction_id' => $transaction->id,
-                'expires_at' => $program->reward_validity_days ? $now->copy()->addDays($program->reward_validity_days) : null,
-            ]);
-            LoyaltyTransaction::create([
-                'business_id' => $card->business_id,
-                'card_id' => $card->id,
-                'employee_id' => $employee->id,
-                'type' => TransactionType::RewardIssued,
-                'quantity' => 1,
-            ]);
-            $card->stamps_count -= $program->stamps_required;
-            $card->rewards_available += 1;
-        }
+        $reward = $this->rewards->issueDue($card, $program, $employee->id, $transaction, $now, limit: 1)[0] ?? null;
 
         $card->save();
 

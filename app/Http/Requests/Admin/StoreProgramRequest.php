@@ -42,7 +42,7 @@ class StoreProgramRequest extends FormRequest
         ];
 
         foreach (['name' => [120, true], 'description' => [500, false], 'reward_title' => [120, true], 'reward_description' => [500, false], 'terms' => [2000, false]] as $field => [$max, $required]) {
-            $rules[$field] = ['required', 'array'];
+            $rules[$field] = [$required ? 'required' : 'nullable', 'array'];
             foreach ($text($max, $required) as $locale => $rule) {
                 $rules["{$field}.{$locale}"] = $rule;
             }

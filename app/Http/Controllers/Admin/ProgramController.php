@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Events\CardDesignChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProgramRequest;
 use App\Http\Requests\Admin\UpdateProgramRequest;
 use App\Models\Business;
-use App\Models\LoyaltyCard;
 use App\Models\LoyaltyProgram;
-use App\Services\Audit\AuditLogger;
+use App\Services\Programs\ProgramManager;
 use App\Services\Wallet\CardDesign;
 use App\Support\Branding\ThemePresets;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +19,7 @@ class ProgramController extends Controller
 {
     private const TRANSLATABLE = ['name', 'description', 'reward_title', 'reward_description', 'terms'];
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private ProgramManager $programs) {}
 
     public function index(Request $request): Response
     {
@@ -55,8 +53,7 @@ class ProgramController extends Controller
 
     public function store(StoreProgramRequest $request): RedirectResponse
     {
-        $program = LoyaltyProgram::create($request->programData());
-        $this->audit->log('program.created', $program, ['name' => $program->getTranslations('name'), 'stamps_required' => $program->stamps_required]);
+        $program = $this->programs->create($request->programData());
 
         return redirect()->route('programs.edit', $program)->with('success', __('Program created. Add the services that earn stamps, if any.'));
     }
@@ -70,20 +67,11 @@ class ProgramController extends Controller
 
     public function update(UpdateProgramRequest $request, LoyaltyProgram $program): RedirectResponse
     {
-        $program->fill($request->programData());
-        $changes = $program->getDirty();
-        $program->save();
-
-        if ($changes) {
-            $this->audit->log('program.updated', $program, $changes);
-            CardDesignChanged::dispatch($program->business_id, $program->id);
-        }
+        $over = $this->programs->update($program, $request->programData());
 
         $response = back()->with('success', __('Program saved.'));
 
-        // Spec §5: lowering the target never takes stamps away; those cards earn on their next stamp.
-        $over = LoyaltyCard::query()->where('program_id', $program->id)->where('stamps_count', '>=', $program->stamps_required)->count();
-        if (array_key_exists('stamps_required', $changes) && $over > 0) {
+        if ($over > 0) {
             $response->with('warning', trans_choice(
                 ':count card already has enough stamps for the new target. It gets its reward on the next stamp.|:count cards already have enough stamps for the new target. They get their reward on the next stamp.',
                 $over,
@@ -97,10 +85,7 @@ class ProgramController extends Controller
     {
         $this->authorize('delete', $program);
 
-        $program->delete();
-        $this->audit->log('program.deleted', $program);
-        // Passes of this program become voided (Apple) / expired (Google).
-        CardDesignChanged::dispatch($program->business_id, $program->id);
+        $this->programs->archive($program);
 
         return redirect()->route('programs.index')->with('success', __('Program archived. Existing cards were closed.'));
     }

@@ -6,18 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProgramItemRequest;
 use App\Models\LoyaltyProgram;
 use App\Models\LoyaltyProgramItem;
-use App\Services\Audit\AuditLogger;
+use App\Services\Programs\ProgramManager;
 use Illuminate\Http\RedirectResponse;
 
 /** Services/products that earn a stamp. When a program has active items, staff pick one per stamp. */
 class ProgramItemController extends Controller
 {
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private ProgramManager $programs) {}
 
     public function store(ProgramItemRequest $request, LoyaltyProgram $program): RedirectResponse
     {
-        $item = $program->items()->create([...$request->itemData(), 'business_id' => $program->business_id]);
-        $this->audit->log('program_item.created', $item, ['program_id' => $program->id, 'name' => $item->getTranslations('name')]);
+        $this->programs->addItem($program, $request->itemData());
 
         return back()->with('success', __('Service added.'));
     }
@@ -25,9 +24,7 @@ class ProgramItemController extends Controller
     public function update(ProgramItemRequest $request, LoyaltyProgram $program, LoyaltyProgramItem $item): RedirectResponse
     {
         abort_unless($item->program_id === $program->id, 404);
-
-        $item->update($request->itemData());
-        $this->audit->log('program_item.updated', $item, $item->getChanges());
+        $this->programs->updateItem($item, $request->itemData());
 
         return back()->with('success', __('Service saved.'));
     }
@@ -36,9 +33,7 @@ class ProgramItemController extends Controller
     {
         $this->authorize('update', $program);
         abort_unless($item->program_id === $program->id, 404);
-
-        $item->delete();
-        $this->audit->log('program_item.deleted', $item, ['program_id' => $program->id]);
+        $this->programs->removeItem($item);
 
         return back()->with('success', __('Service removed.'));
     }

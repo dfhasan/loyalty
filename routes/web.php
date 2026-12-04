@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BrandingController;
+use App\Http\Controllers\Admin\CardController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\ProgramItemController;
 use App\Http\Controllers\CardImageController;
 use App\Http\Controllers\LocaleController;
@@ -50,6 +54,19 @@ Route::middleware(['auth', 'verified', 'employee'])->group(function () {
         Route::put('/programs/{program}/items/{item}', [ProgramItemController::class, 'update'])->name('programs.items.update');
         Route::delete('/programs/{program}/items/{item}', [ProgramItemController::class, 'destroy'])->name('programs.items.destroy');
     });
+
+    Route::middleware('can:manage-customers')->group(function () {
+        Route::resource('customers', CustomerController::class);
+        Route::post('/customers/{customer}/cards', [CardController::class, 'store'])->name('customers.cards.store');
+        Route::post('/cards/{card}/adjust', [CardController::class, 'adjust'])->name('cards.adjust');
+        Route::post('/cards/{card}/rotate-qr', [CardController::class, 'rotateQr'])->name('cards.rotate-qr');
+        Route::patch('/cards/{card}/status', [CardController::class, 'updateStatus'])->name('cards.status');
+    });
+
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/export', [TransactionController::class, 'export'])
+        ->middleware('can:view-all-transactions')->name('transactions.export');
+    Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:view-audit')->name('audit.index');
 });
 
 Route::middleware('auth')->group(function () {
