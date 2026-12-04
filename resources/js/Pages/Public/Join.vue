@@ -47,7 +47,12 @@ const initial = computed(() => (props.business.name || '?').trim().charAt(0).toU
             <!-- Brand header -->
             <div class="px-6 pb-6 pt-7" :style="{ background: design.background, color: design.foreground }">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
+                    <!-- Without a logo the tile inverts the brand colours, so the initial stays readable on light themes too. -->
+                    <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl ring-1 ring-black/5"
+                        :class="{ 'bg-white': business.logo_url }"
+                        :style="business.logo_url ? null : { background: design.foreground }"
+                    >
                         <img v-if="business.logo_url" :src="business.logo_url" alt="" class="h-full w-full object-contain p-1" />
                         <span v-else class="text-lg font-semibold" :style="{ color: design.background }">{{ initial }}</span>
                     </div>

@@ -193,7 +193,11 @@ const finders = [[0, 0], [QR_N - 7, 0], [0, QR_N - 7]];
             <template v-else>
                 <div class="px-5 pt-5">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/5">
+                        <div
+                            class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-black/5"
+                            :class="{ 'bg-white': design.logoUrl }"
+                            :style="design.logoUrl ? null : { background: design.foreground }"
+                        >
                             <img v-if="design.logoUrl" :src="design.logoUrl" alt="" class="h-full w-full object-contain p-1" />
                             <span v-else class="text-sm font-semibold" :style="{ color: design.background }">{{ initial }}</span>
                         </div>
