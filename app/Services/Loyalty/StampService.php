@@ -153,7 +153,7 @@ class StampService
     }
 
     /** A previous request with the same key in this business: return its outcome, change nothing. */
-    private function replay(int $businessId, string $key): ?ScanResult
+    public function replay(int $businessId, string $key): ?ScanResult
     {
         $transaction = LoyaltyTransaction::withoutGlobalScope('business')
             ->where('business_id', $businessId)
