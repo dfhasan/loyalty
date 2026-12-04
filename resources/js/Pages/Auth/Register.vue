@@ -11,6 +11,7 @@ const page = usePage();
 const form = useForm({
     business_name: '',
     default_locale: page.props.locale,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     name: '',
     email: '',
     password: '',
