@@ -162,7 +162,7 @@ const cooldownValue = (m) => (m === 0 ? 0 : m < 60 ? m : m < 1440 ? m / 60 : m /
                     <h2 class="text-base font-semibold text-slate-900">{{ $t('Basics') }}</h2>
                     <div class="mt-5 space-y-5">
                         <BilingualInput id="name" v-model="form.name" field="name" :label="$t('Program name')" :errors="form.errors" :maxlength="120" required />
-                        <BilingualInput id="description" v-model="form.description" field="description" :label="$t('Short description')" :hint="$t('Shown on the sign-up page')" :errors="form.errors" :maxlength="500" textarea :rows="2" />
+                        <BilingualInput id="description" v-model="form.description" field="description" :label="$t('Short description')" :hint="$t('Shown on the sign-up page')" :errors="form.errors" :maxlength="500" textarea :rows="6" />
                         <label class="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-4 py-3">
                             <span>
                                 <span class="block text-sm font-medium text-slate-800">{{ $t('Active') }}</span>
@@ -184,7 +184,7 @@ const cooldownValue = (m) => (m === 0 ? 0 : m < 60 ? m : m < 1440 ? m / 60 : m /
                             <InputError class="mt-1" :message="form.errors.stamps_required" />
                         </div>
                         <BilingualInput id="reward_title" v-model="form.reward_title" field="reward_title" :label="$t('Reward')" :hint="$t('e.g. Free coffee')" :errors="form.errors" :maxlength="120" required />
-                        <BilingualInput id="reward_description" v-model="form.reward_description" field="reward_description" :label="$t('Reward details')" :errors="form.errors" :maxlength="500" textarea :rows="2" />
+                        <BilingualInput id="reward_description" v-model="form.reward_description" field="reward_description" :label="$t('Reward details')" :errors="form.errors" :maxlength="500" textarea :rows="6" />
                         <div class="max-w-xs">
                             <label for="reward_validity_days" class="block text-sm font-medium text-slate-700">{{ $t('Reward expires after (days)') }}</label>
                             <input id="reward_validity_days" v-model="form.reward_validity_days" type="number" min="1" max="3650" dir="ltr" :placeholder="$t('Never')" :class="[input, 'mt-1 tabular']" />
