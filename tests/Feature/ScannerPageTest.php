@@ -82,6 +82,18 @@ class ScannerPageTest extends TestCase
         $this->assertSame($api->json('error.message'), $web->json('error.message'));
     }
 
+    public function test_api_errors_follow_accept_language(): void
+    {
+        Sanctum::actingAs($this->staff->user);
+
+        $message = $this->withHeader('Accept-Language', 'ar')
+            ->postJson('/api/v1/scan/stamp', $this->payload(['qr_token' => 'nope']))
+            ->assertNotFound()->json('error.message');
+
+        $this->assertSame(__('errors.invalid_card', [], 'ar'), $message);
+        $this->assertMatchesRegularExpression('/\p{Arabic}/u', $message);
+    }
+
     public function test_web_lookup_returns_card_summary_without_contact_details(): void
     {
         $response = $this->actingAs($this->staff->user)->postJson('/scanner/lookup', ['qr_token' => $this->card->qrToken()])

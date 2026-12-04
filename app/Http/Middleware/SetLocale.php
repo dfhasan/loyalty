@@ -21,14 +21,18 @@ class SetLocale
 
     private function resolve(Request $request): string
     {
-        $user = $request->user();
-
-        $candidates = [
-            $user?->locale,
-            $request->hasSession() ? $request->session()->get('locale') : null,
-            $user?->businessDefaultLocale(),
-            $request->getPreferredLanguage(Locale::SUPPORTED),
-        ];
+        if ($request->is('api/*')) {
+            // API: an explicit Accept-Language from the client wins, then the token user's preference.
+            $user = $request->user('sanctum');
+            $candidates = [
+                $request->headers->has('Accept-Language') ? $request->getPreferredLanguage(Locale::SUPPORTED) : null,
+                $user?->locale,
+                $user?->businessDefaultLocale(),
+            ];
+        } else {
+            $user = $request->user();
+            $candidates = $this->webCandidates($request, $user);
+        }
 
         foreach ($candidates as $candidate) {
             if (Locale::isSupported($candidate)) {
@@ -37,5 +41,15 @@ class SetLocale
         }
 
         return Locale::DEFAULT;
+    }
+
+    private function webCandidates(Request $request, $user): array
+    {
+        return [
+            $user?->locale,
+            $request->hasSession() ? $request->session()->get('locale') : null,
+            $user?->businessDefaultLocale(),
+            $request->getPreferredLanguage(Locale::SUPPORTED),
+        ];
     }
 }

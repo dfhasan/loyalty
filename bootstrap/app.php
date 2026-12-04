@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // API clients get messages in their language too (Accept-Language: ar).
+        $middleware->api(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
+
         $middleware->alias([
             'employee' => \App\Http\Middleware\EnsureEmployee::class,
             'public.headers' => \App\Http\Middleware\PublicPageHeaders::class,
