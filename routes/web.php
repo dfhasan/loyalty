@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\CardController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Admin\ProgramController;
@@ -47,9 +48,7 @@ Route::get('/img/logo/{program}.png', [CardImageController::class, 'logo'])->whe
 Route::get('/img/preview-strip.png', [CardImageController::class, 'preview'])
     ->middleware(['auth', 'employee', 'can:manage-programs'])->name('img.preview-strip');
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified', 'employee'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified', 'employee'])->name('dashboard');
 
 // Business admin. Tenant scoping comes from the BelongsToBusiness global scope (foreign ids 404).
 Route::middleware(['auth', 'verified', 'employee'])->group(function () {

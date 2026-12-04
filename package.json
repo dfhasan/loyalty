@@ -25,6 +25,8 @@
         "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
         "@fontsource/inter": "^5.3.0",
         "@tabler/icons-vue": "^3.55.0",
-        "laravel-vue-i18n": "^2.9.0"
+        "chart.js": "^4.6.2",
+        "laravel-vue-i18n": "^2.9.0",
+        "vue-chartjs": "^5.3.7"
     }
 }

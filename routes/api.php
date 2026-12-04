@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthTokenController;
 use App\Http\Controllers\Api\V1\CardController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\ProgramItemController;
@@ -47,6 +48,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::apiResource('programs.items', ProgramItemController::class)->except('show');
             });
             Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
+            Route::get('dashboard/stats', DashboardController::class)->name('dashboard.stats');
         });
     });
 });
