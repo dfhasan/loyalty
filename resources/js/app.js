@@ -31,12 +31,17 @@ createInertiaApp({
         const initial = props.initialPage.props;
 
         // Keep <html lang/dir> and the loaded dictionary in step with the server-chosen locale.
-        router.on('navigate', (event) => {
+        // 'navigate' alone is not enough: Inertia skips it when a visit replaces the current
+        // history entry, which is what switching language (a redirect back to the same URL) does.
+        const applyLocale = (event) => {
             const { locale, dir } = event.detail.page.props;
+            if (!locale) return;
             document.documentElement.lang = locale;
             document.documentElement.dir = dir;
             loadLanguageAsync(locale);
-        });
+        };
+        router.on('navigate', applyLocale);
+        router.on('success', applyLocale);
 
         return createApp({ render: () => h(App, props) })
             .use(plugin)
