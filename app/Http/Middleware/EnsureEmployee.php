@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Business;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,14 @@ class EnsureEmployee
             }
 
             return Inertia::render('Errors/NoBusiness')->toResponse($request)->setStatusCode(403);
+        }
+
+        if ($employee && ! $user->isPlatformAdmin() && Business::withTrashed()->whereKey($employee->business_id)->value('suspended_at')) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['error' => ['code' => 'business_suspended', 'message' => __('This business is suspended. Contact support.')]], 403);
+            }
+
+            return Inertia::render('Errors/BusinessSuspended')->toResponse($request)->setStatusCode(403);
         }
 
         if ($employee && Cache::add("employee-active:{$employee->id}", true, now()->addMinutes(5))) {

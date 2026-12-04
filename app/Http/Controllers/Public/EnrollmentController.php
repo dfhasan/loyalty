@@ -27,7 +27,7 @@ class EnrollmentController extends Controller
         $locale = app()->getLocale();
 
         return Inertia::render('Public/Join', [
-            'available' => $program->isRunning(),
+            'available' => $this->open($business, $program),
             'business' => ['name' => $business->name, 'slug' => $business->slug, 'logo_url' => $business->logoUrl()],
             'program' => [
                 'id' => $program->id,
@@ -48,7 +48,7 @@ class EnrollmentController extends Controller
         }
 
         $program = $this->program($business, $program);
-        abort_unless($program->isRunning(), 410);
+        abort_unless($this->open($business, $program), 410);
 
         $data = $request->validated();
         $data['locale'] ??= app()->getLocale();
@@ -85,6 +85,12 @@ class EnrollmentController extends Controller
     public function thanks(): Response
     {
         return Inertia::render('Public/JoinNotice', ['variant' => 'thanks', 'business' => null]);
+    }
+
+    /** Sign-ups need a running program at a business that is not suspended. */
+    private function open(Business $business, LoyaltyProgram $program): bool
+    {
+        return $program->isRunning() && ! $business->isSuspended();
     }
 
     /** Guests have no tenant, so look the program up explicitly within the business in the URL. */

@@ -18,10 +18,21 @@ class AuditLogger
 
     public function log(string $action, ?Model $subject = null, array $changes = [], ?int $businessId = null): AuditLog
     {
+        return $this->write($action, $subject, $changes, $businessId ?? $this->businessFor($subject));
+    }
+
+    /** Platform-admin actions: recorded outside any business, so they never show in a business's own log. */
+    public function logPlatform(string $action, ?Model $subject = null, array $changes = []): AuditLog
+    {
+        return $this->write($action, $subject, $changes, null);
+    }
+
+    private function write(string $action, ?Model $subject, array $changes, ?int $businessId): AuditLog
+    {
         $request = app()->bound('request') && ! app()->runningInConsole() ? request() : null;
 
         return AuditLog::create([
-            'business_id' => $businessId ?? $this->businessFor($subject),
+            'business_id' => $businessId,
             'user_id' => Auth::id(),
             'action' => $action,
             'subject_type' => $subject ? $subject::class : null,

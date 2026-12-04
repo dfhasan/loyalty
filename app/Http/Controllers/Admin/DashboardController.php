@@ -5,15 +5,21 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\Reporting\DashboardStats;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): Response|RedirectResponse
     {
         $business = $request->user()->business();
+
+        // Platform admins without a business of their own land on the platform overview instead.
+        if (! $business && $request->user()->isPlatformAdmin()) {
+            return redirect()->route('platform.businesses.index');
+        }
         $days = self::days($request);
 
         return Inertia::render('Dashboard', [

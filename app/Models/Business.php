@@ -21,9 +21,35 @@ class Business extends Model
         'default_locale', 'timezone', 'contact_email', 'contact_phone',
     ];
 
+    protected function casts(): array
+    {
+        return ['suspended_at' => 'datetime'];
+    }
+
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);
+    }
+
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    public function cards(): HasMany
+    {
+        return $this->hasMany(LoyaltyCard::class);
+    }
+
+    public function programs(): HasMany
+    {
+        return $this->hasMany(LoyaltyProgram::class);
+    }
+
+    /** Suspended by a platform admin: no admin access, no scans, no sign-ups. Cards keep working as passes. */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     public function logoUrl(): ?string

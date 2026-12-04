@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\ScanController;
 use App\Http\Controllers\CardImageController;
 use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
 use App\Http\Controllers\Wallet\ApplePassDownloadController;
 use App\Http\Controllers\Wallet\GoogleSaveController;
 use App\Http\Controllers\ProfileController;
@@ -114,6 +115,14 @@ Route::middleware(['auth', 'verified', 'employee'])->group(function () {
         Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
         Route::post('/employees/{employee}/resend', [EmployeeController::class, 'resend'])->middleware('throttle:10,1')->name('employees.resend');
     });
+});
+
+// Platform administration (no business of its own; every query lifts the tenant scope explicitly).
+Route::middleware(['auth', 'verified', 'can:platform-admin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/businesses', [PlatformBusinessController::class, 'index'])->name('businesses.index');
+    Route::get('/businesses/{business}', [PlatformBusinessController::class, 'show'])->whereNumber('business')->name('businesses.show');
+    Route::post('/businesses/{business}/suspend', [PlatformBusinessController::class, 'suspend'])->whereNumber('business')->name('businesses.suspend');
+    Route::post('/businesses/{business}/restore', [PlatformBusinessController::class, 'restore'])->whereNumber('business')->name('businesses.restore');
 });
 
 Route::middleware('auth')->group(function () {

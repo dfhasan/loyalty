@@ -93,7 +93,9 @@ class TenantIsolationTest extends TestCase
     {
         $admin = User::factory()->create(['is_platform_admin' => true]);
 
-        $this->actingAs($admin)->get('/dashboard')->assertOk();
+        // Not blocked by EnsureEmployee; with no business of their own they go to the platform overview.
+        $this->actingAs($admin)->get('/dashboard')->assertRedirect(route('platform.businesses.index'));
+        $this->get(route('platform.businesses.index'))->assertOk();
     }
 
     public function test_last_active_at_is_tracked(): void
