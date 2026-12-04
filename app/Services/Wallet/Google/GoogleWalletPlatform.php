@@ -19,6 +19,11 @@ class GoogleWalletPlatform implements WalletPlatform
         private GoogleLoyaltyObjectMapper $objects,
     ) {}
 
+    public function key(): string
+    {
+        return WalletPass::GOOGLE;
+    }
+
     public function isConfigured(): bool
     {
         return GoogleWalletConfig::fromConfig()->isConfigured();

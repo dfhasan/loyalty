@@ -6,6 +6,9 @@ use App\Models\LoyaltyCard;
 
 interface WalletPlatform
 {
+    /** The wallet_passes.platform value this implementation owns: 'apple' or 'google'. */
+    public function key(): string;
+
     /** True only when every credential the platform needs is present and readable. */
     public function isConfigured(): bool;
 

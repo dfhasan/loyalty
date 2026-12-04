@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\RewardStatus;
+use App\Jobs\SyncWalletPasses;
 use App\Models\LoyaltyCard;
 use App\Models\LoyaltyReward;
 use Illuminate\Console\Command;
@@ -36,6 +37,8 @@ class ExpireRewards extends Command
                                 ->where('rewards_available', '>', 0)
                                 ->decrement('rewards_available');
                             $expired++;
+                            // The pass header still shows the reward: refresh it once this commits.
+                            SyncWalletPasses::dispatch($reward->card_id)->afterCommit();
                         }
                     });
                 }

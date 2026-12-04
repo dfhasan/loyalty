@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Enums\BusinessRole;
 use App\Models\User;
+use App\Services\Wallet\Apple\AppleWalletPlatform;
+use App\Services\Wallet\Google\GoogleWalletPlatform;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Every wallet the sync job pushes card changes to.
+        $this->app->tag([AppleWalletPlatform::class, GoogleWalletPlatform::class], 'wallet.platforms');
     }
 
     public function boot(): void

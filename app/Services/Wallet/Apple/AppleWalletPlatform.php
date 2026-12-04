@@ -10,6 +10,11 @@ class AppleWalletPlatform implements WalletPlatform
 {
     public function __construct(private ApplePushService $push) {}
 
+    public function key(): string
+    {
+        return WalletPass::APPLE;
+    }
+
     public function isConfigured(): bool
     {
         return AppleWalletConfig::fromConfig()->isConfigured();

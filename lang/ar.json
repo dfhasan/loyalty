@@ -52,6 +52,7 @@
     "Confirm": "تأكيد",
     "Confirm Password": "تأكيد كلمة المرور",
     "Conflict": "تعارض",
+    "Congratulations!": "تهانينا!",
     "Connect": "اتصال",
     "Connection Closed Without Response": "تم إغلاق الاتصال دون استجابة",
     "Connection Timed Out": "انتهت مهلة الاتصال",
@@ -235,6 +236,7 @@
     "Ready": "جاهزة",
     "Real wallet passes": "بطاقات محفظة حقيقية",
     "Record": "سجل",
+    "Redeem it before :date.": "استلمها قبل :date.",
     "Regards,": "مع التحية،",
     "Register": "تسجيل",
     "Remember me": "تذكرني",
@@ -342,6 +344,7 @@
     "Verify your email address": "تحقق من عنوان بريدك الإلكتروني",
     "View": "عرض",
     "View :name": "عرض :name",
+    "View my card": "عرض بطاقتي",
     "vs previous period": "مقارنة بالفترة السابقة",
     "Web Server is Down": "خادم الويب متوقف",
     "Welcome back": "مرحبًا بعودتك",
@@ -354,5 +357,6 @@
     "Your account is not linked to a business.": "حسابك غير مرتبط بأي نشاط تجاري.",
     "Your email address is unverified.": "لم يتم التحقق من عنوان بريدك الإلكتروني.",
     "Your name": "اسمك",
+    "Your reward at :business is ready": "مكافأتك لدى :business جاهزة",
     "Your reward is ready!": "مكافأتك جاهزة!"
 }
