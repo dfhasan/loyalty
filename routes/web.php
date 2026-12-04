@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\CardController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Admin\ProgramController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\ProgramItemController;
@@ -26,6 +28,12 @@ Route::get('/', function () {
 });
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+// Team invitation links (mailed). Open to guests; the token is the credential.
+Route::get('/invitations/{token}', [AcceptInvitationController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:30,1')->name('invitations.accept');
+Route::post('/invitations/{token}', [AcceptInvitationController::class, 'store'])
+    ->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:10,1')->name('invitations.store');
 
 Route::get('/img/strip/{serial}/{scale}.png', [CardImageController::class, 'strip'])
     ->whereUuid('serial')->whereIn('scale', ['1', '2', '3'])->name('img.strip');
@@ -67,6 +75,14 @@ Route::middleware(['auth', 'verified', 'employee'])->group(function () {
     Route::get('/transactions/export', [TransactionController::class, 'export'])
         ->middleware('can:view-all-transactions')->name('transactions.export');
     Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:view-audit')->name('audit.index');
+
+    Route::middleware('can:manage-employees')->group(function () {
+        Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::post('/employees', [EmployeeController::class, 'store'])->middleware('throttle:20,1')->name('employees.store');
+        Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+        Route::post('/employees/{employee}/resend', [EmployeeController::class, 'resend'])->middleware('throttle:10,1')->name('employees.resend');
+    });
 });
 
 Route::middleware('auth')->group(function () {
