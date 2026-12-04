@@ -15,6 +15,8 @@ export function chartTokens() {
         text: v('--chart-text', '#0f172a'),
         surface: v('--chart-surface', '#ffffff'),
         font: getComputedStyle(document.body).fontFamily,
+        // Tajawal reads small; Arabic axis labels get a larger size.
+        tick: document.documentElement.lang === 'ar' ? 13 : 11,
     };
 }
 
@@ -46,14 +48,14 @@ export function baseOptions(tokens, rtl) {
                 reverse: rtl,
                 grid: { display: false },
                 border: { color: tokens.grid },
-                ticks: { color: tokens.axis, font: { family: tokens.font, size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+                ticks: { color: tokens.axis, font: { family: tokens.font, size: tokens.tick }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
             },
             y: {
                 position: rtl ? 'right' : 'left',
                 beginAtZero: true,
                 grid: { color: tokens.grid },
                 border: { display: false },
-                ticks: { color: tokens.axis, font: { family: tokens.font, size: 11 }, precision: 0, maxTicksLimit: 5 },
+                ticks: { color: tokens.axis, font: { family: tokens.font, size: tokens.tick }, precision: 0, maxTicksLimit: 5 },
             },
         },
     };

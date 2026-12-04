@@ -14,8 +14,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'IBM Plex Sans Arabic', ...defaultTheme.fontFamily.sans],
-                arabic: ['IBM Plex Sans Arabic', 'Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', 'Tajawal', ...defaultTheme.fontFamily.sans],
+                arabic: ['Tajawal', 'Inter', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 brand: {
