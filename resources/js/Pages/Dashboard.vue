@@ -1,30 +1,15 @@
 <script setup>
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import EmptyState from '@/Components/ui/EmptyState.vue';
+import PageHeader from '@/Components/ui/PageHeader.vue';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { IconChartBar } from '@tabler/icons-vue';
 </script>
 
 <template>
-    <Head title="Dashboard" />
-
-    <AuthenticatedLayout>
-        <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
-            >
-                Dashboard
-            </h2>
-        </template>
-
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div
-                    class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
-                >
-                    <div class="p-6 text-gray-900">
-                        You're logged in!
-                    </div>
-                </div>
-            </div>
+    <AdminLayout :title="$t('Dashboard')">
+        <PageHeader :title="$t('Dashboard')" />
+        <div class="rounded-xl bg-white shadow-card ring-1 ring-slate-900/5">
+            <EmptyState :icon="IconChartBar" :title="$t('Nothing here yet')" />
         </div>
-    </AuthenticatedLayout>
+    </AdminLayout>
 </template>
