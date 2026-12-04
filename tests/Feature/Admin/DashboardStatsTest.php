@@ -65,6 +65,17 @@ class DashboardStatsTest extends TestCase
         $this->assertCount(2, $stats['recent']);
     }
 
+    public function test_recent_activity_is_newest_first_by_time_not_id(): void
+    {
+        $this->tx('stamp', '2026-12-04 09:00'); // lower id, newer
+        $this->tx('stamp', '2026-11-20 09:00'); // higher id, older (e.g. imported or backdated)
+
+        $recent = DashboardStats::for($this->business, $this->period(30))['recent'];
+
+        $this->assertStringStartsWith('2026-12-04', $recent[0]['at']);
+        $this->assertStringStartsWith('2026-11-20', $recent[1]['at']);
+    }
+
     public function test_stamps_per_day_zero_filled_in_business_timezone(): void
     {
         // 22:30 UTC on Dec 2 is already Dec 3 in Kuwait.

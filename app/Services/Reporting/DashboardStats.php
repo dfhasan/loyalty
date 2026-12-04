@@ -91,7 +91,7 @@ final class DashboardStats
 
         $recent = $tx()->with(['card.customer', 'employee.user'])
             ->whereIn('type', [TransactionType::Stamp, TransactionType::RewardRedeemed, TransactionType::Adjustment])
-            ->latest('id')->limit(8)->get();
+            ->latest('created_at')->latest('id')->limit(8)->get(); // newest first by time; id breaks ties
 
         return [
             'kpis' => $kpis,

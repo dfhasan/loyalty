@@ -62,7 +62,8 @@ class DemoSeeder extends Seeder
                 'name' => 'Lumière Salon', 'slug' => 'lumiere', 'domain' => 'lumiere.test', 'preset' => 'rose', 'icon' => 'scissors',
                 'locale' => 'ar', 'timezone' => 'Asia/Kuwait', 'contact' => '+965 2200 1100',
                 'team' => [['Noura Al-Sabah', 'owner'], ['Huda Al-Mutairi', 'manager'], ['Rania Haddad', 'staff']],
-                'names' => ['نورة العتيبي', 'سارة الكندري', 'مريم الشمري', 'فاطمة العنزي', 'دانة الرشيدي', 'لولوة الصباح', 'هيا المطيري', 'شيخة العجمي', 'ريم الدوسري', 'جود الهاجري', 'Layla Hassan', 'Sarah Khalid', 'Maya Nasser', 'Dana Yousef', 'Lina Saleh'],
+                'first' => ['نورة', 'سارة', 'مريم', 'فاطمة', 'دانة', 'لولوة', 'هيا', 'شيخة', 'ريم', 'جود', 'لينا', 'منيرة', 'عائشة'],
+                'last' => ['العتيبي', 'الكندري', 'الشمري', 'العنزي', 'الرشيدي', 'المطيري', 'العجمي', 'الدوسري', 'الهاجري'],
                 'hours' => [10, 21], 'peaks' => [4 => 1.6, 6 => 1.5, 5 => 0.4], // Thu & Sat busy, Fri quiet (Carbon dayOfWeek)
                 'programs' => [
                     [
@@ -89,7 +90,8 @@ class DemoSeeder extends Seeder
                 'name' => 'Brew Lab Coffee', 'slug' => 'brewlab', 'domain' => 'brewlab.test', 'preset' => 'sand', 'icon' => 'coffee',
                 'locale' => 'en', 'timezone' => 'Asia/Kuwait', 'contact' => '+965 2200 2200',
                 'team' => [['Omar Rahman', 'owner'], ['Yousef Ali', 'manager'], ['Jake Miller', 'staff']],
-                'names' => ['Ahmad Saleh', 'Emily Carter', 'Khalid Al-Ajmi', 'Sophie Turner', 'Fahad Al-Enezi', 'Noah Bennett', 'Abdullah Hamad', 'Olivia Brooks', 'Mohammed Faisal', 'Lucas Gray', 'Bader Al-Shatti', 'Ava Collins', 'Talal Nasser', 'Mia Foster', 'Hamad Jassim'],
+                'first' => ['Ahmad', 'Emily', 'Khalid', 'Sophie', 'Fahad', 'Noah', 'Abdullah', 'Olivia', 'Mohammed', 'Lucas', 'Bader', 'Ava', 'Talal', 'Mia'],
+                'last' => ['Saleh', 'Carter', 'Al-Ajmi', 'Turner', 'Al-Enezi', 'Bennett', 'Hamad', 'Brooks', 'Al-Shatti', 'Nasser'],
                 'hours' => [7, 20], 'peaks' => [0 => 1.4, 1 => 1.4, 2 => 1.3, 3 => 1.3, 4 => 1.2, 5 => 0.6, 6 => 0.8], // Sun–Thu work week
                 'programs' => [
                     [
@@ -153,11 +155,17 @@ class DemoSeeder extends Seeder
             $programs[] = [$program, $items];
         }
 
-        for ($i = 0; $i < self::CUSTOMERS; $i++) {
-            $name = $spec['names'][$i % count($spec['names'])];
-            if ($i >= count($spec['names'])) {
-                $name .= ' '.chr(65 + intdiv($i, count($spec['names'])));
+        // Distinct first + family name pairs, shuffled deterministically (mt_srand above).
+        $names = [];
+        foreach ($spec['first'] as $first) {
+            foreach ($spec['last'] as $last) {
+                $names[] = "{$first} {$last}";
             }
+        }
+        shuffle($names); // seeded by mt_srand(), so the same names every run
+
+        for ($i = 0; $i < self::CUSTOMERS; $i++) {
+            $name = $names[$i];
             // Older customers are more common than brand-new ones.
             $joined = now()->subDays((int) floor(self::DAYS * (1 - (mt_rand(0, 1000) / 1000) ** 2)))->subMinutes(mt_rand(0, 600));
 

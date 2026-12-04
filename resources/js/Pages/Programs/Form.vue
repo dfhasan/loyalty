@@ -135,8 +135,8 @@ const cooldownValue = (m) => (m === 0 ? 0 : m < 60 ? m : m < 1440 ? m / 60 : m /
 </script>
 
 <template>
-    <AdminLayout :title="editing ? form.name.en || $t('Edit program') : $t('New program')">
-        <PageHeader :title="editing ? form.name.en || $t('Edit program') : $t('New program')">
+    <AdminLayout :title="editing ? pick(form.name) || $t('Edit program') : $t('New program')">
+        <PageHeader :title="editing ? pick(form.name) || $t('Edit program') : $t('New program')">
             <template #breadcrumb>
                 <Link :href="route('programs.index')" class="mb-1 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
                     <IconArrowLeft class="h-4 w-4 rtl:rotate-180" />

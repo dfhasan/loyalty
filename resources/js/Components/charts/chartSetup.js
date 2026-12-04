@@ -48,7 +48,7 @@ export function baseOptions(tokens, rtl) {
                 reverse: rtl,
                 grid: { display: false },
                 border: { color: tokens.grid },
-                ticks: { color: tokens.axis, font: { family: tokens.font, size: tokens.tick }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+                ticks: { color: tokens.axis, font: { family: tokens.font, size: tokens.tick }, maxRotation: 0, autoSkip: true, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 },
             },
             y: {
                 position: rtl ? 'right' : 'left',
