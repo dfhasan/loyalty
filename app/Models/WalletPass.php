@@ -33,6 +33,11 @@ class WalletPass extends Model
         return $this->belongsTo(LoyaltyCard::class, 'card_id')->withoutGlobalScope('business')->withTrashed();
     }
 
+    public function registrations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(WalletDeviceRegistration::class, 'wallet_pass_id');
+    }
+
     /** Bump the version Apple devices compare against (passesUpdatedSince / If-Modified-Since). */
     public function markUpdated(): void
     {

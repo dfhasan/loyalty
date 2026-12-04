@@ -8,14 +8,17 @@ use App\Services\Wallet\WalletPlatform;
 
 class AppleWalletPlatform implements WalletPlatform
 {
+    public function __construct(private ApplePushService $push) {}
+
     public function isConfigured(): bool
     {
         return AppleWalletConfig::fromConfig()->isConfigured();
     }
 
     /**
-     * Marks the pass as changed so registered devices fetch a fresh copy. Only cards that were
-     * actually added to Wallet have a row; nothing to do for the others.
+     * Bump the pass version and push to every registered device; Wallet then fetches the new pass
+     * (its changeMessage produces the lock-screen notification, so $notifyReward needs no extra work).
+     * Only cards that were added to Wallet have a row.
      */
     public function sync(LoyaltyCard $card, bool $notifyReward = false): void
     {
@@ -25,6 +28,7 @@ class AppleWalletPlatform implements WalletPlatform
         }
 
         $wallet->markUpdated();
-        $wallet->forceFill(['last_synced_at' => now(), 'last_error' => null])->save();
+        $this->push->pushForPass($wallet);
+        $wallet->forceFill(['last_synced_at' => now()])->save();
     }
 }

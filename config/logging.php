@@ -127,6 +127,15 @@ return [
             'path' => storage_path('logs/laravel.log'),
         ],
 
+        // Apple device logs, APNs failures, Google API errors.
+        'wallet' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/wallet.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+            'replace_placeholders' => true,
+        ],
+
     ],
 
 ];
